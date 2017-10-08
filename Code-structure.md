@@ -16,23 +16,31 @@ The developers need to respect the rules written in the `.eslintrc` file to keep
 
 # React 
 
-This technology has been imposed by the requester. React handles the graphical part of the client. It provides a painless way to create a complex user interface with a declarative syntax, it encourages the structuring with multiple components and it is really fast thanks to its virtual DOM. See the [official website](https://reactjs.org/). 
+## Prerequisites
+
+You need to read the courses on the [official website](https://reactjs.org/).
+
+## Usage
+
+This technology has been imposed by the requester. React handles the graphical part of the client. It provides a painless way to create a complex user interface with a declarative syntax, it encourages the structuring with multiple components and it is really fast thanks to its virtual DOM.
 
 The `index.js` file in `src/` is the root of the entire app. Even if it includes some JSX code, it can't use the extension `.jsx` to be compliant with the `react-scripts` package. This third-party package handles the scripts to start and build the Client.
 
 All React based components are located under the `components/` folder. Basically, all of them are inside a specific folder using their name, which contains exactly one `.jsx` file and if needed a `style.css` specific to this component. Pay attention to use unique class names with CSS, because all of them will be minified in a single file during the production build.
 
-    | src
-      | components
-        | app
-          |- App.jsx
-          |- style.css
-        | board
-          |- Board.jsx
-          |- style.css
-        | list
-          |- List.jsx
-          |- style.css
+```
+| src
+  | components
+    | app
+      |- App.jsx
+      |- style.css
+    | board
+      |- Board.jsx
+      |- style.css
+    | list
+      |- List.jsx
+      |- style.css
+```
 
 A React based component (`.jsx` file) is made by 4 parts:
 * The imports
@@ -149,3 +157,97 @@ export default Board
 ---
 
 # Redux
+
+## Prerequisites
+
+You need to read the courses on the official [Redux website](http://redux.js.org/).
+
+## Introduction
+
+Redux is used to manage the state of the entire application. It provides an unidirectional flow based on messages emitting and reactions to them. It's useful to an application like Prello to handle multiple update on the complex interface.
+
+## Containers
+
+The previous part explains who to create stateless (dumb) components using React. With Redux, we extend them to provide some state and logic to the application. So, we are two types of components: 
+* The **stateless** components, located under `components/`, just for UI usage
+* The **statefull** components, located under `containers/`, for logic part and associated with a stateless component.
+
+Be aware that a **statefull** component (called a **container**) has always a **stateless** component as companion. We will see that the Redux container contains the React component. So, an example or the folders hierarchy, focused on the Board component:
+
+```
+| src
+  | components
+    | app [...]
+    | board
+      |- Board.jsx
+      |- style.css
+    | list [...]
+  | containers
+    | board
+      |- actions.js
+      |- BoardContainer.jsx
+      |- constants.js
+      |- reducer.js
+```
+
+In the Board container, we see:
+* `actions.js`, containing all actions that the Board can execute (it's him who handles the previous `addList` and  `isAddingList` seen in the React chapter).
+* `BoardContainer.jsx`, the Redux container.
+* `constants.js`, used to define the constants used in the `actions.js` and the `reducer.js`.
+* `reducer.js`, the Board reducer.
+
+We will keep our example of Board for the container explanation. The following chapters aren't in the folder order, but in a way to understand them efficiently.
+
+### Constants
+
+```javascript
+export const ADD_LIST = 'board/ADD_LIST'
+export const GET_ALL_LISTS = 'board/GET_ALL_LISTS'
+```
+
+We declare some constants to represent the action types and keep the actual values in one file to allow an easy refactoring. These constants will be used when the actions will be emitted and received. The syntax of each constant is: `containerName`/`VERB`_`RESSOURCE`.
+
+In this example, we have just two constants to represent the creation of a new list (`ADD_LIST`) and to fetch all lists existing in the database (`GET_ALL_LISTS`). Pay attention that in this version of the code, a list isn't linked to a board (it will be the case in the future).
+
+### Actions
+
+```javascript
+import { ADD_LIST, GET_ALL_LISTS } from './constants'
+
+export const addList = () => (dispatch) => {
+  dispatch({
+    type: ADD_LIST,
+    payload: {
+      request: {
+        method: 'POST',
+        url: '/cardLists',
+        data: {
+          title: 'New list',
+        },
+      },
+    },
+  })
+}
+
+export const getAllLists = () => (dispatch) => {
+  dispatch({
+    type: GET_ALL_LISTS,
+    payload: {
+      request: {
+        method: 'GET',
+        url: '/cardLists',
+      },
+    },
+  })
+}
+```
+
+Here, we define our two actions : `addList` and `getAllLists`. As expected, we include our previous constant to give a `type` to our messages.
+
+The `dispatch` variable is a function to emit a message (who will be received by the main reducer, outside of the scope of this example).
+
+Pay attention to the `payload` field. In fact, it's a field recognised automatically by the middleware **Axios**. When this field is present, Axios will do an asynchronous call to the API using the informations given. In the case of `addList`, it's a `POST` request on the ressource `cardLists` providing a `title`. You don't need to use a `data` field (in a `GET` request for example). 
+
+A `payload` field is only used to make asynchronous action (such as API calls). If you want to make a synchronous action (like go to another page or validate data), don't include the `payload` field. However, you can add as many fields as you want.
+
+As explained in the [Axios chapter](#axios), this middleware will create for each action 3 similar actions, to represent the waiting of response, the success and the error.

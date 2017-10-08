@@ -316,4 +316,152 @@ The body is basically a switch on the action type. As you can see, each case has
 
 By default, if we can't handle the action because we don't know the action type, we return the current state.
 
-Use the ES6 spread operator (`...field`), it's awesome ! See the documentation [here](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_operator)
+Use the ES6 spread operator (`...field`), it's awesome ! See the documentation [here](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_operator).
+
+### The container
+
+Now, we have constants, actions and reducers. We just need to call them when we want in the BoardContainer !
+
+```jsx
+import React, { Component } from 'react'
+import PropTypes from 'prop-types'
+import { bindActionCreators } from 'redux'
+import { connect } from 'react-redux'
+import { addList, getAllLists } from './actions'
+import Board from '../../components/board/Board'
+
+class BoardContainer extends Component {
+  componentDidMount() {
+    this.props.getAllLists()
+  }
+
+  render() {
+    return (
+      <Board {...this.props} />
+    )
+  }
+}
+
+BoardContainer.propTypes = {
+  getAllLists: PropTypes.func.isRequired,
+}
+
+const mapStateToProps = state => ({
+  lists: state.board.lists,
+  isAddingList: state.board.isAddingList,
+  isGettingAllLists: state.board.isGettingAllLists,
+})
+
+const mapDispatchToProps = dispatch => bindActionCreators({
+  addList,
+  getAllLists,
+}, dispatch)
+
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(BoardContainer)
+```
+
+A container has 6 parts:
+* *The imports* (such as stateless React components)
+* *The class declaration* (instead of just a shorthand render function)
+* *The prop types* (such as stateless React components)
+* *The mapStateToProps function* (specific to containers)
+* *The mapDispatchToProps function* (specific to containers)
+* *The export* (similar but not the same that stateless React components)
+
+#### The imports
+
+```jsx
+import React, { Component } from 'react'
+import PropTypes from 'prop-types'
+import { bindActionCreators } from 'redux'
+import { connect } from 'react-redux'
+import { addList, getAllLists } from './actions'
+import Board from '../../components/board/Board'
+```
+
+Basic imports as described in the [React chapter](#react). We use in addition `Component` (to write in a class style), `bindActionsCreators` and `connect`. They will be described in the following parts.
+
+#### The class declaration
+
+```jsx
+class BoardContainer extends Component {
+  componentDidMount() {
+    this.props.getAllLists()
+  }
+
+  render() {
+    return (
+      <Board {...this.props} />
+    )
+  }
+}
+```
+
+Instead of use a function syntax as a stateless component, we need here a class syntax. Indeed, we need to implement other method than `render`.
+
+You can see the `componentDidMount` method. This method permits to call an action thought the `props` when the rendered component will be added to the DOM (and see by the user). Here, we want to fetch all lists in the board, so we call `getAllLists()`. Pay attention to the fact that `getAllLists` is asynchronous, so the rendered component will be displayed and will be empty until the `GET_ALL_LISTS_SUCCESS` is received by the board reducer.
+
+The `render` method rest the same as in a stateless component, but with little specificity. Indeed, a container contains a component. So the BoardContainer naturally use the Board component inside his render method. This inclusion permits to keep the UI part inside a UI component (Board) and add some logics in a Reduc specific objet (BoardContainer). We pass all props of BoardContainer (data to use as `lists` and functions to call as `addList`) using the shorthand `{...this.props}`. You don't need other things in the `render` method.
+
+#### The prop types
+
+```jsx
+BoardContainer.propTypes = {
+  getAllLists: PropTypes.func.isRequired,
+}
+```
+
+Same as described in the [React chapter](#react). But here we write just the field(s) used inside the container (not the component). We use just `getAllLists` inside the `componentDidMount`, so we write just this function in the propTypes. 
+
+But in the component file (`Board.jsx`), we list all other fields that we use: 
+
+```jsx
+
+Board.propTypes = {
+  lists: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.string.isRequired,
+      title: PropTypes.string.isRequired,
+    }).isRequired,
+  ).isRequired,
+  addList: PropTypes.func.isRequired,
+  isAddingList: PropTypes.bool.isRequired,
+}
+```
+
+#### The mapStateToProps function
+
+```jsx
+const mapStateToProps = state => ({
+  lists: state.board.lists,
+  isAddingList: state.board.isAddingList,
+  isGettingAllLists: state.board.isGettingAllLists,
+})
+```
+
+It's required. We need it to extract the board related data stored in the unique state of the application. It's as simple as the example.
+
+#### The mapDispatchToProps function
+
+```jsx
+const mapDispatchToProps = dispatch => bindActionCreators({
+  addList,
+  getAllLists,
+}, dispatch)
+```
+
+It's required. We need it to extract the board related actions stored in the dispatcher. `addList` is a shorthand replacing `addList: addList`.
+
+#### The export
+
+```jsx
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(BoardContainer)
+```
+
+We need to connect the `mapStateToProps` and the `mapDispatchToProps` to the `BoardContainer`, than export the result.

@@ -4,13 +4,17 @@ The Client uses:
 * [**Redux**](#redux), to manage the state of the entire app
 * [**Axios**](#axios), to make requests to the API
 
-### JavaScript
+---
+
+# JavaScript
 
 At the beginning, we have tried to use TypeScript as main language for the Client. But, during the first iteration of development, this language has appeared to be too constraining, especially with React and Redux. After a meeting with our tutor, we have decided to remove the TypeScript and use a more classical approach : JavaScript. However, we use the latest stable version of it, based on ECMAScript 6.
 
 The developers need to respect the rules written in the `.eslintrc` file to keep a consistent style thought the code base.
 
-### React 
+---
+
+# React 
 
 This technology has been imposed by the requester. React handles the graphical part of the client. It provides a painless way to create a complex user interface with a declarative syntax, it encourages the structuring with multiple components and it is really fast thanks to its virtual DOM. See the [official website](https://reactjs.org/). 
 
@@ -38,7 +42,7 @@ A React based component (`.jsx` file) is made by 4 parts:
 
 We use the example of the Board component to explain this parts. Please note that it's one of the first version of the component, thus the code doesn't match the actual.
 
-#### The imports
+### The imports
 
 ```jsx
 import React from 'react'
@@ -56,7 +60,7 @@ When you need to compose your component with another component, just import it a
 
 If you need a specific style for your component, create a `style.css` file in the same directory and import it.
 
-#### The render method
+### The render method
 
 ```jsx
 const Board = props => (
@@ -78,7 +82,7 @@ const Board = props => (
 
 For a stateless component (inside the `components/` folder), the render method is written using the shorthand syntax as the example. The body is written using the JSX syntax provided by React. You can see the usage of **Button** (from Antd) and **List** (from our code base) as components with some properties. All the properties will be passed to the called component as props. The shorthand `{...list}` passes independently all attributes of the object to the component as props.
 
-#### The prop types
+### The prop types
 
 ```jsx
 Board.propTypes = {
@@ -95,7 +99,7 @@ Board.propTypes = {
 
 The prop types is used to check the props in input of the component (when it is used by another). The PropTypes import helping us to define the schema to respect, using `arrayOf` (for arrays), `shape` (for object in JSON style) and all primitive types (number, string, boolean) + functions. The function part (`addList` and `isAddingList`) will be explained in the Redux chapter. You can use `isRequired` to require the presence of the data.
 
-#### The export
+### The export
 
 ```jsx
 export default Board
@@ -103,7 +107,7 @@ export default Board
 
 The component needs to be exported, else it's useless.
 
-#### The complete file used as example
+### The complete file used as example
 
 ```jsx
 import React from 'react'
@@ -141,3 +145,7 @@ Board.propTypes = {
 
 export default Board
 ```
+
+---
+
+# Redux

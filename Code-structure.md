@@ -1,10 +1,8 @@
-## Technologies
-
 The Client uses: 
-* **JavaScript** (ECMAScript 6), as main language (with ESLint checking)
-* **React**, as graphical library + **Ant design**, a CSS framework
-* **Redux**, to manage the state of the entire app
-* **Axios**, to make requests to the API
+* [**JavaScript**](#javascript) (ECMAScript 6), as main language (with ESLint checking)
+* [**React**](#react), as graphical library + **Ant design**, a CSS framework
+* [**Redux**](#redux), to manage the state of the entire app
+* [**Axios**](#axios), to make requests to the API
 
 ### JavaScript
 
@@ -42,7 +40,7 @@ We use the example of the Board component to explain this parts. Please note tha
 
 #### The imports
 
-```javascript
+```jsx
 import React from 'react'
 import PropTypes from 'prop-types'
 import { Button } from 'antd'
@@ -60,7 +58,7 @@ If you need a specific style for your component, create a `style.css` file in th
 
 #### The render method
 
-```html
+```jsx
 const Board = props => (
   <div>
     <h1>Board</h1>
@@ -82,7 +80,7 @@ For a stateless component (inside the `components/` folder), the render method i
 
 #### The prop types
 
-```javascript
+```jsx
 Board.propTypes = {
   lists: PropTypes.arrayOf(
     PropTypes.shape({
@@ -99,8 +97,47 @@ The prop types is used to check the props in input of the component (when it is 
 
 #### The export
 
-```javascript
+```jsx
 export default Board
 ```
 
 The component needs to be exported, else it's useless.
+
+#### The complete file used as example
+
+```jsx
+import React from 'react'
+import PropTypes from 'prop-types'
+import { Button } from 'antd'
+import List from '../list/List'
+import './style.css'
+
+const Board = props => (
+  <div>
+    <h1>Board</h1>
+    {props.lists.map(list => (
+      <List key={list.id} {...list} />
+    ))}
+    <Button
+      className="addListButton"
+      onClick={props.addList}
+      disabled={props.isAddingList}
+      icon="plus"
+      size="large"
+    >New list</Button>
+  </div>
+)
+
+Board.propTypes = {
+  lists: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.string.isRequired,
+      title: PropTypes.string.isRequired,
+    }).isRequired,
+  ).isRequired,
+  addList: PropTypes.func.isRequired,
+  isAddingList: PropTypes.bool.isRequired,
+}
+
+export default Board
+```

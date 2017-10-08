@@ -364,12 +364,12 @@ export default connect(
 ```
 
 A container has 6 parts:
-* *The imports* (such as stateless React components)
-* *The class declaration* (instead of just a shorthand render function)
-* *The prop types* (such as stateless React components)
-* *The mapStateToProps function* (specific to containers)
-* *The mapDispatchToProps function* (specific to containers)
-* *The export* (similar but not the same that stateless React components)
+* **The imports** (such as stateless React components)
+* **The class declaration** (instead of just a shorthand render function)
+* **The prop types** (such as stateless React components)
+* **The mapStateToProps function** (specific to containers)
+* **The mapDispatchToProps function** (specific to containers)
+* **The export** (similar but not the same that stateless React components)
 
 #### The imports
 
@@ -465,3 +465,37 @@ export default connect(
 ```
 
 We need to connect the `mapStateToProps` and the `mapDispatchToProps` to the `BoardContainer`, than export the result.
+
+## Main files of Redux
+
+Outside the containers, Redux require some important files:
+
+```
+| src
+  | components [...]
+  | containers [...]
+    |- index.js
+    |- reducers.js
+    |- store.js
+```
+
+The `index.js` is the entry point of the app and it's launched by the `react-scripts` package. In it, we wrap the App component and decorate him with the store, a router, etc... You don't need to edit it often.
+
+The `store.js` defines the main store of the app, with middlewares (such as **Axios**) and an initial state. In this file you can define hardly the API URL (but currently the Client use the config variable API_URL). You don't need to edit it often.
+
+The really important file is the main reducer (`reducers.js`) who contains all reducers from all containers.
+
+### The main reducer
+
+```jsx
+import { combineReducers } from 'redux'
+import { routerReducer } from 'react-router-redux'
+import boardReducer from './containers/board/reducer'
+
+export default combineReducers({
+  router: routerReducer,
+  board: boardReducer,
+})
+```
+
+To add a sub-reducer coming from a container, just add a new field as `board: boardReducer,` in the example. Don't forget to import it. Even if you define a specific reducer inside a container, at the end, all reducers will be merged in one using the `combineReducers`.

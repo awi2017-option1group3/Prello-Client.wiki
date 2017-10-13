@@ -511,6 +511,24 @@ Board
             ↳ Card (many)
 ``` 
 
+## Who is responsible of what ?
+
+In the context of the **List** entity:
+* **ListsContainer**
+  * Retrieve the state and actions related to lists
+  * Fetch the lists to load them in the state of application
+  * Give to **Lists** component the state and actions for lists
+* **Lists**
+  * Display all lists inside a wrapper
+  * Call the `addList` action provided
+  * Forward the `deleteList` action and list data to **List** component
+* **List**
+  * Display the list according to the data received
+  * Call the `deleteList` action provided
+  * Pass its `id` as `listId` to the **CardsContainer**
+
+The **CardsContainer** receives a `listId` prop to filter and retrieve the `cards` stored in the common `state` according to the `listId`. It's the way to display many lists in a board, and each of them having it's proper cards.
+
 ---
 
 # Axios

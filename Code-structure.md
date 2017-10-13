@@ -40,6 +40,9 @@ All React based components are located under the `components/` folder. Basically
     | list
       |- List.jsx
       |- style.css
+    | lists
+      |- Lists.jsx
+      |- style.css
 ```
 
 A React based component (`.jsx` file) is made by 4 parts:
@@ -48,7 +51,7 @@ A React based component (`.jsx` file) is made by 4 parts:
 * The prop types
 * The export
 
-We use the example of the Board component to explain this parts. Please note that it's one of the first version of the component, thus the code doesn't match the actual.
+We use the example of the Lists component to explain this parts. This is a wrapper for the set of lists and it's included into the Board component. Please note that it's one of the first version of the component, thus the code doesn't match the actual.
 
 ### The imports
 
@@ -71,9 +74,8 @@ If you need a specific style for your component, create a `style.css` file in th
 ### The render method
 
 ```jsx
-const Board = props => (
+const Lists = props => (
   <div>
-    <h1>Board</h1>
     {props.lists.map(list => (
       <List key={list.id} {...list} />
     ))}
@@ -93,24 +95,19 @@ For a stateless component (inside the `components/` folder), the render method i
 ### The prop types
 
 ```jsx
-Board.propTypes = {
-  lists: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      title: PropTypes.string.isRequired,
-    }).isRequired,
-  ).isRequired,
+Lists.propTypes = {
+  lists: PropTypes.array.isRequired,
   addList: PropTypes.func.isRequired,
   isAddingList: PropTypes.bool.isRequired,
 }
 ```
 
-The prop types is used to check the props in input of the component (when it is used by another). The PropTypes import helping us to define the schema to respect, using `arrayOf` (for arrays), `shape` (for object in JSON style) and all primitive types (number, string, boolean) + functions. The function part (`addList` and `isAddingList`) will be explained in the Redux chapter. You can use `isRequired` to require the presence of the data.
+The prop types is used to check the props in input of the component (when it is used by another). The PropTypes import helping us to define the schema to respect, using `array` (for arrays), `arrayOf` + `shape` (for object in JSON style) and all primitive types (number, string, boolean) + functions. The function part (`addList` and `isAddingList`) will be explained in the Redux chapter. You can use `isRequired` to require the presence of the data.
 
 ### The export
 
 ```jsx
-export default Board
+export default Lists
 ```
 
 The component needs to be exported, else it's useless.
@@ -124,9 +121,8 @@ import { Button } from 'antd'
 import List from '../list/List'
 import './style.css'
 
-const Board = props => (
+const Lists = props => (
   <div>
-    <h1>Board</h1>
     {props.lists.map(list => (
       <List key={list.id} {...list} />
     ))}
@@ -140,18 +136,13 @@ const Board = props => (
   </div>
 )
 
-Board.propTypes = {
-  lists: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      title: PropTypes.string.isRequired,
-    }).isRequired,
-  ).isRequired,
+Lists.propTypes = {
+  lists: PropTypes.array.isRequired,
   addList: PropTypes.func.isRequired,
   isAddingList: PropTypes.bool.isRequired,
 }
 
-export default Board
+export default Lists
 ```
 
 ---
@@ -172,31 +163,30 @@ The previous part explains who to create stateless (dumb) components using React
 * The **stateless** components, located under `components/`, just for UI usage
 * The **statefull** components, located under `containers/`, for logic part and associated with a stateless component.
 
-Be aware that a **statefull** component (called a **container**) has always a **stateless** component as companion. We will see that the Redux container contains the React component. So, an example or the folders hierarchy, focused on the Board component:
+Be aware that a **statefull** component (called a **container**) can has a **stateless** component as companion, but it's not mandatory. We will see that the Redux container contains the React component. So, an example or the folders hierarchy, focused on the Lists component:
 
 ```
 | src
   | components
-    | app [...]
-    | board
-      |- Board.jsx
+    | lists
+      |- Lists.jsx
       |- style.css
-    | list [...]
+    | [...]
   | containers
-    | board
+    | lists
       |- actions.js
-      |- BoardContainer.jsx
+      |- ListsContainer.jsx
       |- constants.js
       |- reducer.js
 ```
 
-In the Board container, we see:
+In the Lists container, we see:
 * `actions.js`, containing all actions that the Board can execute (it's him who handles the previous `addList` and  `isAddingList` seen in the React chapter).
-* `BoardContainer.jsx`, the Redux container.
+* `ListsContainer.jsx`, the Redux container.
 * `constants.js`, used to define the constants used in the `actions.js` and the `reducer.js`.
-* `reducer.js`, the Board reducer.
+* `reducer.js`, the Lists reducer.
 
-We will keep our example of Board for the container explanation. The following chapters aren't in the folder order, but in a way to understand them efficiently.
+We will keep our example of Lists for the container explanation. The following chapters aren't in the folder order, but in a way to understand them efficiently.
 
 ### Constants
 
@@ -207,7 +197,7 @@ export const GET_ALL_LISTS = 'board/GET_ALL_LISTS'
 
 We declare some constants to represent the action types and keep the actual values in one file to allow an easy refactoring. These constants will be used when the actions will be emitted and received. The syntax of each constant is: `containerName`/`VERB`_`RESSOURCE`.
 
-In this example, we have just two constants to represent the creation of a new list (`ADD_LIST`) and to fetch all lists existing in the database (`GET_ALL_LISTS`). Pay attention that in this version of the code, a list isn't linked to a board (it will be the case in the future).
+In this example, we have just two constants to represent the creation of a new list (`ADD_LIST`) and to fetch all lists existing in the database (`GET_ALL_LISTS`).
 
 ### Actions
 
@@ -220,7 +210,7 @@ export const addList = () => (dispatch) => {
     payload: {
       request: {
         method: 'POST',
-        url: '/cardLists',
+        url: '/lists',
         data: {
           title: 'New list',
         },
@@ -235,7 +225,7 @@ export const getAllLists = () => (dispatch) => {
     payload: {
       request: {
         method: 'GET',
-        url: '/cardLists',
+        url: '/lists',
       },
     },
   })
@@ -328,28 +318,28 @@ import PropTypes from 'prop-types'
 import { bindActionCreators } from 'redux'
 import { connect } from 'react-redux'
 import { addList, getAllLists } from './actions'
-import Board from '../../components/board/Board'
+import Lists from '../../components/lists/Lists'
 
-class BoardContainer extends Component {
+class ListsContainer extends Component {
   componentDidMount() {
     this.props.getAllLists()
   }
 
   render() {
     return (
-      <Board {...this.props} />
+      <Lists {...this.props} />
     )
   }
 }
 
-BoardContainer.propTypes = {
+ListsContainer.propTypes = {
   getAllLists: PropTypes.func.isRequired,
 }
 
 const mapStateToProps = state => ({
-  lists: state.board.lists,
-  isAddingList: state.board.isAddingList,
-  isGettingAllLists: state.board.isGettingAllLists,
+  lists: state.lists.data,
+  isAddingList: state.lists.isAddingList,
+  isGettingAllLists: state.lists.isGettingAllLists,
 })
 
 const mapDispatchToProps = dispatch => bindActionCreators({
@@ -360,7 +350,7 @@ const mapDispatchToProps = dispatch => bindActionCreators({
 export default connect(
   mapStateToProps,
   mapDispatchToProps,
-)(BoardContainer)
+)(ListsContainer)
 ```
 
 A container has 6 parts:
@@ -379,7 +369,7 @@ import PropTypes from 'prop-types'
 import { bindActionCreators } from 'redux'
 import { connect } from 'react-redux'
 import { addList, getAllLists } from './actions'
-import Board from '../../components/board/Board'
+import Lists from '../../components/lists/Lists'
 ```
 
 Basic imports as described in the [React chapter](#react). We use in addition `Component` (to write in a class style), `bindActionsCreators` and `connect`. They will be described in the following parts.
@@ -387,14 +377,14 @@ Basic imports as described in the [React chapter](#react). We use in addition `C
 #### The class declaration
 
 ```jsx
-class BoardContainer extends Component {
+class ListsContainer extends Component {
   componentDidMount() {
     this.props.getAllLists()
   }
 
   render() {
     return (
-      <Board {...this.props} />
+      <Lists {...this.props} />
     )
   }
 }
@@ -404,29 +394,24 @@ Instead of use a function syntax as a stateless component, we need here a class 
 
 You can see the `componentDidMount` method. This method permits to call an action thought the `props` when the rendered component will be added to the DOM (and see by the user). Here, we want to fetch all lists in the board, so we call `getAllLists()`. Pay attention to the fact that `getAllLists` is asynchronous, so the rendered component will be displayed and will be empty until the `GET_ALL_LISTS_SUCCESS` is received by the board reducer.
 
-The `render` method rest the same as in a stateless component, but with little specificity. Indeed, a container contains a component. So the BoardContainer naturally use the Board component inside his render method. This inclusion permits to keep the UI part inside a UI component (Board) and add some logics in a Reduc specific objet (BoardContainer). We pass all props of BoardContainer (data to use as `lists` and functions to call as `addList`) using the shorthand `{...this.props}`. You don't need other things in the `render` method.
+The `render` method rest the same as in a stateless component, but with little specificity. Indeed, a container contains a component. So the ListsContainer naturally use the Lists component inside his render method. This inclusion permits to keep the UI part inside a UI component (Lists) and add some logics in a Redux specific objet (ListsContainer). We pass all props of ListsContainer (data to use as `lists` and functions to call as `addList`) using the shorthand `{...this.props}`. You don't need other things in the `render` method.
 
 #### The prop types
 
 ```jsx
-BoardContainer.propTypes = {
+ListsContainer.propTypes = {
   getAllLists: PropTypes.func.isRequired,
 }
 ```
 
 Same as described in the [React chapter](#react). But here we write just the field(s) used inside the container (not the component). We use just `getAllLists` inside the `componentDidMount`, so we write just this function in the propTypes. 
 
-But in the component file (`Board.jsx`), we list all other fields that we use: 
+But in the component file (`Lists.jsx`), we list all other fields that we use: 
 
 ```jsx
 
 Board.propTypes = {
-  lists: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      title: PropTypes.string.isRequired,
-    }).isRequired,
-  ).isRequired,
+  lists: PropTypes.array.isRequired,
   addList: PropTypes.func.isRequired,
   isAddingList: PropTypes.bool.isRequired,
 }
@@ -436,9 +421,9 @@ Board.propTypes = {
 
 ```jsx
 const mapStateToProps = state => ({
-  lists: state.board.lists,
-  isAddingList: state.board.isAddingList,
-  isGettingAllLists: state.board.isGettingAllLists,
+  lists: state.lists.data,
+  isAddingList: state.lists.isAddingList,
+  isGettingAllLists: state.lists.isGettingAllLists,
 })
 ```
 
@@ -461,7 +446,7 @@ It's required. We need it to extract the board related actions stored in the dis
 export default connect(
   mapStateToProps,
   mapDispatchToProps,
-)(BoardContainer)
+)(ListsContainer)
 ```
 
 We need to connect the `mapStateToProps` and the `mapDispatchToProps` to the `BoardContainer`, than export the result.
@@ -490,15 +475,15 @@ The really important file is the main reducer (`reducers.js`) who contains all r
 ```jsx
 import { combineReducers } from 'redux'
 import { routerReducer } from 'react-router-redux'
-import boardReducer from './containers/board/reducer'
+import listsReducer from './containers/lists/reducer'
 
 export default combineReducers({
   router: routerReducer,
-  board: boardReducer,
+  lists: listsReducer,
 })
 ```
 
-To add a sub-reducer coming from a container, just add a new field as `board: boardReducer,` in the example. Don't forget to import it. Even if you define a specific reducer inside a container, at the end, all reducers will be merged in one using the `combineReducers`.
+To add a sub-reducer coming from a container, just add a new field as `lists: listsReducer,` in the example. Don't forget to import it. Even if you define a specific reducer inside a container, at the end, all reducers will be merged in one using the `combineReducers`.
 
 # Axios
 

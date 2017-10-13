@@ -485,6 +485,34 @@ export default combineReducers({
 
 To add a sub-reducer coming from a container, just add a new field as `lists: listsReducer,` in the example. Don't forget to import it. Even if you define a specific reducer inside a container, at the end, all reducers will be merged in one using the `combineReducers`.
 
+## Hierarchy of components and containers
+
+We assume that each entity has a specific **component** (like `List`, `Card`, etc...). They don't need a container, because they are purely graphical.
+
+In addition, we have wrapper entities as components, which are basically the plural form of existing entities (like `Lists`, `Cards`, ...). Each of them need some logics to manage the collections, so we have **containers** for them (like `ListsContainer`, `CardsContainer`, ...).
+
+In fact, each entity which can be wrapped in a collections (like `card`) require the following hierarchy of inclusion:
+
+```
+EntitiesContainer
+  ↳ Entities
+    ↳ Entity (many)
+``` 
+
+For example, the structure from Board to Card:
+
+```
+Board
+  ↳ ListsContainer
+    ↳ Lists
+      ↳ List (many)
+        ↳ CardsContainer
+          ↳ Cards
+            ↳ Card (many)
+``` 
+
+---
+
 # Axios
 
 It's an HTTP Client permitting to call endpoints on external websites. See the GitHub repository [here](https://github.com/axios/axios). It provides also a middleware to call automatically an API for asynchronous actions.
